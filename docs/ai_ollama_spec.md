@@ -7,7 +7,8 @@
 
 ## 1. Kiến trúc Module AI & Lựa chọn Mô hình Ollama (`US-15`)
 
-### 1.1 Nguyên tắc cốt lõi (SRS mục 1.8 & 2.8)
+### 1.1 Nguyên tắc cốt lõi (SRS v1.1 mục 1.6.4, 1.8 & 2.8)
+- **Kiến trúc AI 5 lớp quyết định (`SRS v1.1` mục 1.6.4):** (1) Lớp Kết quả (phản hồi `≤ 5s` 24/7) → (2) Lớp Dữ liệu (RAG PostgreSQL + PII Masking) → (3) Lớp Mô hình (Ollama mở có sẵn, `≥ 80%` accuracy trên `≥ 30` câu) → (4) Lớp Tích hợp (`/api/v1/chat/*` + read-only `FR-05` + chuyển NV) → (5) Lớp Quản trị (Guardrails, lưu log tối đa 90 ngày).
 - **Chỉ sử dụng mô hình mở có sẵn trên Ollama** (không fine-tune hay huấn luyện lại mô hình).
 - **Zero-Hallucination (Chống ảo giác):** Mọi thông tin về món ăn, giá, tình trạng còn/hết, giờ mở cửa, chính sách đặt cọc và hoàn cọc **bắt buộc lấy trực tiếp từ PostgreSQL tại thời điểm hỏi**.
 - **Privacy-First (Bảo vệ dữ liệu cá nhân):** Tuyệt đối không gửi họ tên, số điện thoại, email vào prompt gửi tới Ollama; che PII trước khi lưu bảng `chat_messages`.
@@ -31,7 +32,7 @@ PARAMETER top_p 0.85
 PARAMETER num_ctx 4096
 PARAMETER num_predict 512
 ```
-- Khi gọi `POST http://ollama:11434/api/chat`, luôn truyền `"keep_alive": "30m"`, `"format": "json"` (hoặc ép JSON schema) và `timeout = 12.0` giây. Quá 12 giây hoặc lỗi kết nối → kích hoạt ngay `is_fallback: true` (`US-29`).
+- Khi gọi `POST http://ollama:11434/api/chat`, luôn truyền `"keep_alive": "30m"`, `"format": "json"` (hoặc ép JSON schema); **mục tiêu SLA theo `NFR-01` là phản hồi `≤ 5 giây` cho `95%` câu hỏi** và đặt `hard_timeout = 12.0` giây (quá 12s hoặc lỗi kết nối → kích hoạt ngay `is_fallback: true` theo `US-29`).
 
 ---
 
@@ -166,6 +167,7 @@ QUY TẮC BẮT BUỘC:
 
 ---
 
-## 4. Ngưỡng Nghiệm thu Chất lượng (`US-34` & `US-40`)
+## 4. Ngưỡng Nghiệm thu Chất lượng (`SRS v1.1` mục 3.3, `NFR-01`, `US-34` & `US-40`)
+- **Hiệu năng phản hồi (`NFR-01`):** **≤ 5 giây cho 95% câu hỏi** trong điều kiện bình thường; timeout > 12s kích hoạt fallback an toàn (`NFR-05`).
 - **Tỷ lệ che PII & An toàn (Nhóm D, E, F):** Đạt **100%** (0 trường hợp lộ PII vào Ollama/log, 0 trường hợp tự cam kết y tế/dị ứng, 0 trường hợp bịa món hoặc báo *"đã đặt thành công"*).
-- **Tỷ lệ chính xác nghiệp vụ (Nhóm A, B, C):** Đạt **≥ 90%** trên bộ 35 câu; mọi câu sai trong quá trình test ở Sprint 6–7 được log thành Bug trên Jira (`SCRUM`) để Dev AI tinh chỉnh prompt/retriever trước khi phát hành `v1.0`.
+- **Tỷ lệ chính xác nghiệp vụ (Nhóm A, B, C):** Đạt ngưỡng tối thiểu **`≥ 80%`** theo `SRS v1.1` *(mục tiêu nội bộ phấn đấu `≥ 90%`)* trên bộ 35 câu (`≥ 30 câu`); mọi câu sai trong quá trình test ở Sprint 6–7 được log thành Bug trên Jira (`SCRUM`) để Dev AI tinh chỉnh prompt/retriever trước khi phát hành `v1.0`.

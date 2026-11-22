@@ -1,7 +1,8 @@
 # DATABASE SCHEMA & ERD SPECIFICATION (PostgreSQL)
 
 **Dự án:** Website đặt bàn và đặt món trước cho nhà hàng tích hợp chatbot AI (`QL09-W`)  
-**Jira Key:** `SCRUM` (`US-02` / `SCRUM-19`, `SCRUM-20`) | **Database:** PostgreSQL 16+ | **ORM & Migration:** SQLAlchemy 2.0 + Alembic
+**Jira Key:** `SCRUM` (`US-02` / `SCRUM-19`, `SCRUM-20`) | **Database:** PostgreSQL 16+ | **ORM & Migration:** SQLAlchemy 2.0 + Alembic  
+**Tuân thủ `SRS v1.1`:** Thiết kế **14 bảng** (vượt chuẩn `NFR-04: ERD ≥ 8 bảng`); hỗ trợ `NFR-05` (sao lưu DB hằng ngày và kiểm thử khôi phục).
 
 ---
 

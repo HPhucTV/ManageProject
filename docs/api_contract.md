@@ -1,13 +1,14 @@
 # REST API CONTRACT & INTERNAL BRIDGE SPECIFICATION
 
 **Dự án:** Website đặt bàn và đặt món trước cho nhà hàng tích hợp chatbot AI (`QL09-W`)  
-**Jira Key:** `SCRUM` (`SCRUM-14`, `SCRUM-18`) | **Backend:** Python FastAPI | **Frontend:** ReactJS
+**Jira Key:** `SCRUM` (`SCRUM-14`, `SCRUM-18`) | **Căn cứ:** `SRS v1.1` (`NFR-01`..`NFR-06`) | **Backend:** Python FastAPI | **Frontend:** ReactJS
 
 ---
 
 ## 1. Quy ước Chung (Global API Conventions)
 
 - **Base URL:** `/api/v1` (Swagger UI tại `/docs`, OpenAPI JSON tại `/openapi.json`)
+- **SLA Hiệu năng (`SRS v1.1 – NFR-01`):** Tải trang ban đầu `≤ 3 giây` (4G), API nghiệp vụ thường dùng `≤ 2 giây`, Chatbot AI `≤ 5 giây` (95% truy vấn), đáp ứng tối thiểu `50` người dùng đồng thời (`0%` trùng bàn).
 - **Xác thực & Phân quyền:**
   - Header: `Authorization: Bearer <access_token>` (JWT HS256).
   - 3 vai trò trong JWT payload (`role`): `CUSTOMER`, `STAFF`, `MANAGER`.
